@@ -1,6 +1,6 @@
 # 🌐 MKIT-DomQuery (`DomQuery.de`)
 
-> > **🤖 Transparenzhinweis gemäß EU AI Act (Verordnung (EU) 2024/1689, Art. 50):**  
+> **🤖 Transparenzhinweis gemäß EU AI Act (Verordnung (EU) 2024/1689, Art. 50):**  
 > Dieses Software-Toolkit, die zugehörigen Installationsskripte sowie die Dokumentation wurden unter Einsatz von Künstlicher Intelligenz (**AI GENERATED**) entwickelt, strukturiert und dokumentiert. **Verwende Code mit Vorsicht.**
 
 Plattformübergreifendes Terminal-Toolkit zur schnellen Domain-Verfügbarkeitsprüfung über offizielle **RDAP-Schnittstellen** (sowie WHOIS/TCP-Fallback für `.eu`) – inklusive **vollem Umlaut-/IDN-Support** (`ä`, `ö`, `ü`, `ß` via Punycode `xn--...`).
@@ -23,7 +23,7 @@ git clone https://github.com/Only4Demo/MKIT-DomQuery.git /tmp/MKIT-DomQuery && b
 ```
 **Windows (PowerShell):**
 ```powershell
-git clone https://github.com/Only4Demo/MKIT-DomQuery.git "\$env:TEMP\MKIT-DomQuery"; & "\(env:TEMP\MKIT-DomQuery\install.ps1"; Remove-Item "\)env:TEMP\MKIT-DomQuery" -Recurse -Force
+git clone https://github.com/Only4Demo/MKIT-DomQuery.git "$env:TEMP\MKIT-DomQuery"; & "$env:TEMP\MKIT-DomQuery\install.ps1"; Remove-Item "$env:TEMP\MKIT-DomQuery" -Recurse -Force
 ```
 
 ### Option B: Vom NAS oder lokalen Ordner
