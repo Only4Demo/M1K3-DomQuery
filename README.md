@@ -17,9 +17,16 @@ Kompatibel mit:
 ## 🚀 Erstinstallation & Bereinigung
 
 ### Option A: Direkt über GitHub (ohne NAS)
-**macOS (Homebrew Tap):**
+**macOS Apple Silicon (Homebrew Tap):**
 ```bash
 brew tap Only4Demo/mkit-domquery && brew install mkit-domquery && domquery-setup
+```
+
+**macOS Intel (MacPorts Repository):**
+```bash
+# Einmalig in /opt/local/etc/macports/sources.conf eintragen:
+# https://github.com/Only4Demo/macports-mkit-domquery.git [nosync]
+sudo port sync && sudo port install mkit-domquery && domquery-setup
 ```
 
 **macOS & Linux (Git):**
