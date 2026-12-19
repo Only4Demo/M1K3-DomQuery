@@ -1870,9 +1870,9 @@ _domq_live_test_core() {
       domq-combo)     out=$(_domq_combo_core "mkit,demo" "cloud" "li" 2>&1) && [[ "$out" == *"mkitcloud.li"* ]] ;;
       domq-de)        out=$(_domq_de_core domquery.de 2>&1) && [[ "$out" == *"BELEGT"* ]] ;;
       domq-diff)      out=$(_domq_diff_core domquery.de --reset 2>&1 && _domq_diff_core domquery.de 2>&1) && [[ "$out" == *"Snapshot"* || "$out" == *"Diff"* || "$out" == *"domquery.de"* ]] ;;
-      domq-dns)       out=$(_domq_dns_core --audit domquery.de 2>&1) && [[ "$out" == *"DNS-Security-Audit-Score"* ]] ;;
+      domq-dns)       out=$(_domq_dns_core --audit domquery.de 2>&1) && [[ "$out" == *"SPF:"* && "$out" == *"Web-Header:"* ]] ;;
       domq-dpma)      out=$(_domq_dpma_core domquery 2>&1) && [[ "$out" == *"DPMA"* ]] ;;
-      domq-expire)    out=$(domq-expire 60 --nolog 2>&1); [ $? -le 1 ] ;;
+      domq-expire)    out=$(domq-expire 60 2>&1); [ $? -le 1 ] ;;
       domq-export)    out=$(domq-export pdf domq-de domquery.de 2>&1); ef=$(printf "%s\n" "$out" | awk "/Export gespeichert/{print \$NF}"); [ -f "$ef" ] && head -c 5 "$ef" | grep -q "%PDF-" && rm -f "$ef" ;;
       domq-fav)       out=$(bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; domq-fav add mkit-live-fav99.li && domq-fav list | grep -q "mkit-live-fav99.li" && domq-fav del mkit-live-fav99.li' 2>&1) ;;
       domq-file)      tf=$(mktemp); printf "domquery.de\nmkit-live-file99.li\n" > "$tf"; out=$(_domq_file_core "$tf" --nolog 2>&1); rm -f "$tf" 2>/dev/null; find "$HOME/_/DomQuery" -maxdepth 1 \( -name "verlauf_file_*_tmp.*" -o -name "export_*_tmp.*" \) -delete 2>/dev/null; [[ "$out" == *"domquery.de"* ]] ;;
