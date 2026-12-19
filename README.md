@@ -17,7 +17,12 @@ Kompatibel mit:
 ## 🚀 Erstinstallation & Bereinigung
 
 ### Option A: Direkt über GitHub (ohne NAS)
-**macOS & Linux:**
+**macOS (Homebrew Tap):**
+```bash
+brew tap Only4Demo/mkit-domquery && brew install mkit-domquery && domquery-setup
+```
+
+**macOS & Linux (Git):**
 ```bash
 git clone https://github.com/Only4Demo/MKIT-DomQuery.git /tmp/MKIT-DomQuery && bash /tmp/MKIT-DomQuery/install.sh && rm -rf /tmp/MKIT-DomQuery
 ```
