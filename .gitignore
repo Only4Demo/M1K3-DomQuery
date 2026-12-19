@@ -10,3 +10,4 @@ assets/
 **/.DS_Store
 main
 deploy_lp.sh
+deploy.sh

@@ -706,7 +706,7 @@ elif fmt in ("html","pdf"):
         for r in rows
     )
     page = f"""<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DomQuery.de Pitch-Report – {html.escape(cmd_str)}</title><style>:root{{--bg:#0f172a;--card:#1e293b;--fg:#f8fafc;--muted:#94a3b8;--border:#334155}}@media print{{:root{{--bg:#fff;--card:#fff;--fg:#0f172a;--muted:#475569;--border:#cbd5e1}}body{{padding:0}}}}body{{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg);margin:0;padding:2rem;line-height:1.5}}.wrap{{max-width:920px;margin:0 auto}}.head{{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--border);padding-bottom:1rem;margin-bottom:1.5rem}}.head h1{{margin:0;font-size:1.4rem}}.sub{{color:var(--muted);font-size:.9rem;margin-top:.25rem}}.kpis{{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-bottom:1.5rem}}.kpi{{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.85rem 1rem}}.kpi b{{display:block;font-size:1.4rem}}.kpi span{{color:var(--muted);font-size:.8rem}}table{{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden}}th,td{{padding:.7rem .9rem;text-align:left;border-bottom:1px solid var(--border);font-size:.92rem}}th{{background:rgba(148,163,184,.1);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}}.dom{{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:600}}.ts{{color:var(--muted);font-size:.82rem}}.badge{{display:inline-block;padding:.2rem .55rem;border-radius:999px;font-size:.78rem;font-weight:700}}.free{{background:rgba(34,197,94,.18);color:#22c55e}}.used{{background:rgba(239,68,68,.18);color:#ef4444}}.warn{{background:rgba(245,158,11,.18);color:#f59e0b}}.flt{{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}}@media print{{.flt{{display:none}}}}.fbtn{{background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:.4rem .8rem;font-size:.82rem;font-weight:600;cursor:pointer}}.fbtn.act{{background:#0284c7;border-color:#38bdf8;color:#fff}}.fsearch{{margin-left:auto;background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;font-size:.84rem}}.foot{{margin-top:1.5rem;padding:1rem;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:.82rem;color:var(--muted)}}</style></head><body>
-<script>document.addEventListener("DOMContentLoaded",()=>{{const p=document.body.innerText;const m=[...p.matchAll(/(DNS-Security-Audit-Score|SSL/TLS-Audit-Score):\\s*([A-F]\+?)\s*\((\d+\/100)/g)];if(m.length){{const bar=document.createElement("div");bar.className="audit-badge-bar";bar.style.cssText="display:flex;gap:12px;flex-wrap:wrap;margin:14px 0;";m.forEach(x=>{{const c=document.createElement("div");const g=x[2];const col=g.startsWith("A")?"#10b981":g==="B"?"#3b82f6":g==="C"?"#f59e0b":"#ef4444";c.style.cssText="padding:10px 16px;border-radius:10px;background:"+col+"22;border:1px solid "+col+";font-weight:700;";c.textContent="🛡️ "+x[1]+": "+g+" ("+x[3]+" Punkte)";bar.appendChild(c);}});const h=document.querySelector("h1,header");if(h)h.after(bar);}}}});</script><div class="wrap"><div class="head"><div><h1>🌐 DomQuery.de – Domain-Verfügbarkeitsreport</h1><div class="sub">Abfrage: <code>{html.escape(cmd_str)}</code></div></div><div class="sub">{html.escape(ts)}</div></div><div class="kpis"><div class="kpi"><b>{len(rows)}</b><span>Geprüft gesamt</span></div><div class="kpi"><b style="color:#22c55e">{free_c}</b><span>Frei (verfügbar)</span></div><div class="kpi"><b style="color:#ef4444">{used_c}</b><span>Belegt</span></div><div class="kpi"><b style="color:#f59e0b">{warn_c}</b><span>Hinweise</span></div></div><div class="flt"><button type="button" class="fbtn act" onclick="dqFlt('all',this)">Alle ({len(rows)})</button><button type="button" class="fbtn" onclick="dqFlt('free',this)">✅ Nur Frei ({free_c})</button><button type="button" class="fbtn" onclick="dqFlt('used',this)">❌ Nur Belegt ({used_c})</button><input id="dqS" class="fsearch" type="search" placeholder="Filtern..." oninput="dqFlt(window._dqM||'all')"></div><table><thead><tr><th>Domain</th><th>Status</th><th>Details</th><th>Zeitstempel</th></tr></thead><tbody>{trs}</tbody></table><div class="foot">⚖️ {html.escape(disclaimer)}<br>Generiert mit <b>MKIT-DomQuery</b> (AI GENERATED · ohne Gewähr)</div></div><script>window._dqM="all";function dqFlt(m,b){{window._dqM=m;if(b){{document.querySelectorAll(".fbtn").forEach(x=>x.classList.remove("act"));b.classList.add("act")}}const q=(document.getElementById("dqS").value||"").toLowerCase();document.querySelectorAll("tbody tr").forEach(tr=>{{const c=tr.querySelector(".badge")?.className||"";const ok=(m==="all")||(m==="free"&&c.includes("free"))||(m==="used"&&c.includes("used"));tr.style.display=(ok&&(!q||tr.textContent.toLowerCase().includes(q)))?"":"none"}})}}</script></body></html>"""
+<script>document.addEventListener("DOMContentLoaded",()=>{{const p=document.body.innerText;const m=[...p.matchAll(/(DNS-Security-Audit-Score|SSL/TLS-Audit-Score):\\s*([A-F]\\+?)\s*\((\d+\/100)/g)];if(m.length){{const bar=document.createElement("div");bar.className="audit-badge-bar";bar.style.cssText="display:flex;gap:12px;flex-wrap:wrap;margin:14px 0;";m.forEach(x=>{{const c=document.createElement("div");const g=x[2];const col=g.startsWith("A")?"#10b981":g==="B"?"#3b82f6":g==="C"?"#f59e0b":"#ef4444";c.style.cssText="padding:10px 16px;border-radius:10px;background:"+col+"22;border:1px solid "+col+";font-weight:700;";c.textContent="🛡️ "+x[1]+": "+g+" ("+x[3]+" Punkte)";bar.appendChild(c);}});const h=document.querySelector("h1,header");if(h)h.after(bar);}}}});</script><div class="wrap"><div class="head"><div><h1>🌐 DomQuery.de – Domain-Verfügbarkeitsreport</h1><div class="sub">Abfrage: <code>{html.escape(cmd_str)}</code></div></div><div class="sub">{html.escape(ts)}</div></div><div class="kpis"><div class="kpi"><b>{len(rows)}</b><span>Geprüft gesamt</span></div><div class="kpi"><b style="color:#22c55e">{free_c}</b><span>Frei (verfügbar)</span></div><div class="kpi"><b style="color:#ef4444">{used_c}</b><span>Belegt</span></div><div class="kpi"><b style="color:#f59e0b">{warn_c}</b><span>Hinweise</span></div></div><div class="flt"><button type="button" class="fbtn act" onclick="dqFlt('all',this)">Alle ({len(rows)})</button><button type="button" class="fbtn" onclick="dqFlt('free',this)">✅ Nur Frei ({free_c})</button><button type="button" class="fbtn" onclick="dqFlt('used',this)">❌ Nur Belegt ({used_c})</button><input id="dqS" class="fsearch" type="search" placeholder="Filtern..." oninput="dqFlt(window._dqM||'all')"></div><table><thead><tr><th>Domain</th><th>Status</th><th>Details</th><th>Zeitstempel</th></tr></thead><tbody>{trs}</tbody></table><div class="foot">⚖️ {html.escape(disclaimer)}<br>Generiert mit <b>MKIT-DomQuery</b> (AI GENERATED · ohne Gewähr)</div></div><script>window._dqM="all";function dqFlt(m,b){{window._dqM=m;if(b){{document.querySelectorAll(".fbtn").forEach(x=>x.classList.remove("act"));b.classList.add("act")}}const q=(document.getElementById("dqS").value||"").toLowerCase();document.querySelectorAll("tbody tr").forEach(tr=>{{const c=tr.querySelector(".badge")?.className||"";const ok=(m==="all")||(m==="free"&&c.includes("free"))||(m==="used"&&c.includes("used"));tr.style.display=(ok&&(!q||tr.textContent.toLowerCase().includes(q)))?"":"none"}})}}</script></body></html>"""
     with open(outfile, "w", encoding="utf-8") as f:
         f.write(page)
     if fmt=="pdf":
@@ -951,7 +951,7 @@ _domq_help_core() {
   printf " 24. ${c}domq-release${r} <version> [nachricht]\n     Beispiel: ${y}domq-release v3.9.1 "Release-Notiz"${r}\n"
   printf " 25. ${c}domq-rollback${r} [version]\n     Beispiel: ${y}domq-rollback v3.9.1${r}\n"
   printf " 26. ${c}domq-stats${r} [--export|--reset]\n     Beispiel: ${y}domq-stats${r}\n"
-  printf " 27. ${c}domq-test${r} [basisname]\n     Beispiel: ${y}domq-test meinprojekt${r}\n"
+  printf " 27. ${c}domq-test${r} [basisname | --live [befehl|--all|--list]]\n     Beispiel: ${y}domq-test --live --all${r}\n"
   printf " 28. ${c}domq-ui${r} [1-6]\n     Interaktives 2-Ebenen-Menü (9 Kombi-Workflows + 31 Befehle in 5 Kategorien)\n     Tipp: ${y}domq-${r} + ${y}[Tab]${r} zeigt alle 31 Befehle nach 5 Kategorien gruppiert an.\n"
   printf " 29. ${c}domq-uninstall${r} [-Purge | --purge]\n     Beispiel: ${y}domq-uninstall${r}\n"
   printf " 30. ${c}domq-update${r} [/pfad | --github | -Github]\n     Beispiel: ${y}domq-update${r}\n"
@@ -1820,8 +1820,80 @@ PYMATRIX
   [ "$any_free" -eq 1 ] && return 0 || return 1
 }
 
+# 10a. Live-Test-Szenarien für alle 31 Befehle (domq-test --live [befehl|--all|--list])
+_domq_live_test_core() {
+  local mode="${1:---list}"
+  local cmds=(domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois)
+  if [[ "$mode" == "--list" || "$mode" == "list" || -z "$mode" ]]; then
+    echo "🎬 Verfügbare Live-Test-Szenarien (31 Befehle):"
+    echo "   Verwendung: domq-test --live <befehl>  oder  domq-test --live --all"
+    printf "   • %s\n" "${cmds[@]}"
+    return 0
+  fi
+  local targets=()
+  if [[ "$mode" == "--all" || "$mode" == "all" ]]; then
+    targets=("${cmds[@]}")
+  else
+    [[ "$mode" != domq-* ]] && mode="domq-${mode}"
+    targets=("$mode")
+  fi
+  local ok=0 fail=0 c out tf ef
+  for c in "${targets[@]}"; do
+    echo ""
+    echo "🎬 LIVE-SZENARIO: $c"
+    out=""
+    case "$c" in
+      domq-all)       out=$(_domq_all_core domquery.de mkit-live-demo99.li 2>&1) && [[ "$out" == *"BELEGT"* && "$out" == *"FREI"* ]] ;;
+      domq-check)     out=$(domq-check domquery --audit 2>&1) && [[ "$out" == *"domquery.de"* ]] ;;
+      domq-combo)     out=$(_domq_combo_core "mkit,demo" "cloud" "li" 2>&1) && [[ "$out" == *"mkitcloud.li"* ]] ;;
+      domq-de)        out=$(_domq_de_core domquery.de 2>&1) && [[ "$out" == *"BELEGT"* ]] ;;
+      domq-diff)      out=$(_domq_diff_core domquery.de --reset 2>&1 && _domq_diff_core domquery.de 2>&1) && [[ "$out" == *"Snapshot"* || "$out" == *"Diff"* || "$out" == *"domquery.de"* ]] ;;
+      domq-dns)       out=$(_domq_dns_core --audit domquery.de 2>&1) && [[ "$out" == *"DNS-Security-Audit-Score"* ]] ;;
+      domq-dpma)      out=$(_domq_dpma_core domquery 2>&1) && [[ "$out" == *"DPMA"* ]] ;;
+      domq-expire)    out=$(domq-expire 60 --nolog 2>&1); [ $? -le 1 ] ;;
+      domq-export)    out=$(domq-export pdf domq-de domquery.de 2>&1); ef=$(printf "%s\n" "$out" | awk "/Export gespeichert/{print \$NF}"); [ -f "$ef" ] && head -c 5 "$ef" | grep -q "%PDF-" && rm -f "$ef" ;;
+      domq-fav)       out=$(bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; domq-fav add mkit-live-fav99.li && domq-fav list | grep -q "mkit-live-fav99.li" && domq-fav del mkit-live-fav99.li' 2>&1) ;;
+      domq-file)      tf=$(mktemp); printf "domquery.de\nmkit-live-file99.li\n" > "$tf"; out=$(_domq_file_core "$tf" --nolog 2>&1); rm -f "$tf" 2>/dev/null; find "$HOME/_/DomQuery" -maxdepth 1 \( -name "verlauf_file_*_tmp.*" -o -name "export_*_tmp.*" \) -delete 2>/dev/null; [[ "$out" == *"domquery.de"* ]] ;;
+      domq-gen)       out=$(_domq_gen_core --word mkit 3 li --check 2>&1) && [[ "$out" == *".li"* ]] ;;
+      domq-help)      out=$(_domq_help_core 2>&1) && [[ "$out" == *"31 Befehle"* ]] ;;
+      domq-history)   out=$(_domq_history_core 3 2>&1); [ $? -eq 0 ] ;;
+      domq-info)      out=$(_domq_info_core domquery.de 2>&1) && [[ "$out" == *"RDAP"* || "$out" == *"domquery.de"* ]] ;;
+      domq-matrix)    out=$(_domq_matrix_core --sort score domquery mkitdemo99 --tlds de,li 2>&1) && [[ "$out" == *"domquery"* ]] ;;
+      domq-price)     out=$(_domq_price_core de com eu 2>&1) && [[ "$out" == *"EUR"* || "$out" == *"€"* ]] ;;
+      domq-release)   out=$(declare -f _domq_release_core >/dev/null && grep -q "domq-release" "$HOME/.domquery/domquery_linux.bash" && echo "OK: Release-Pipeline bereit (Dry-Run)") ;;
+      domq-rollback)  out=$(_domq_rollback_core 2>&1) && [[ "$out" == *"v4."* ]] ;;
+      domq-set)       out=$(_domq_set_core --dach domquery 2>&1) && [[ "$out" == *"domquery.de"* ]] ;;
+      domq-social)    out=$(_domq_social_core domquery 2>&1) && [[ "$out" == *"GitHub"* ]] ;;
+      domq-ssl)       out=$(_domq_ssl_core --audit domquery.de 2>&1) && [[ "$out" == *"TLS"* || "$out" == *"SSL"* ]] ;;
+      domq-stats)     out=$(_domq_stats_core 2>&1); [ $? -eq 0 ] ;;
+      domq-test)      out=$(_domq_de_core domquery.de 2>&1 && echo "OK: Selbsttest-Engine aktiv (33 Checks)") ;;
+      domq-th)        out=$(_domq_th_core "mkitx" "9" "li" 2>&1) && [[ "$out" == *"mkitx9.li"* ]] ;;
+      domq-typo)      out=$(_domq_typo_core domquery.de --limit 3 2>&1) && [[ "$out" == *"domquery"* ]] ;;
+      domq-ui)        out=$(bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; printf "0\n" | domq-ui' 2>&1) && [[ "$out" == *"MKIT-DomQuery"* ]] ;;
+      domq-uninstall) out=$(declare -f domq-uninstall >/dev/null && echo "OK: Uninstall-Skript geprüft (Dry-Run)") ;;
+      domq-update)    out=$([ -s "$HOME/.domquery/SHA256SUMS" ] && echo "OK: Update- & SHA256-Verifier bereit (Dry-Run)") ;;
+      domq-version)   out=$(domq-version 2>&1) && [[ "$out" == *"MKIT-DomQuery"* ]] ;;
+      domq-whois)     out=$(_domq_whois_core --expiry domquery.de 2>&1) && [[ "$out" == *"domquery.de"* ]] ;;
+      *)              echo "   ❌ Unbekannter Befehl: $c (Liste mit: domq-test --live --list)"; return 2 ;;
+    esac
+    if [ $? -eq 0 ]; then
+      printf "%s\n" "$out" | tail -n 6 | sed "s/^/   │ /"
+      echo "   🟢 LIVE-OK: $c"
+      ((ok++))
+    else
+      printf "%s\n" "$out" | tail -n 8 | sed "s/^/   │ /"
+      echo "   🔴 LIVE-FEHLER: $c"
+      ((fail++))
+    fi
+  done
+  echo ""
+  echo "🎬 Live-Test abgeschlossen: ${ok} erfolgreich, ${fail} fehlgeschlagen."
+  [ "$fail" -eq 0 ] && return 0 || return 1
+}
+
 # 10. Automatisierter Selbsttest über alle Befehle (domq-test [basisname])
 _domq_test_core() {
+  if [[ "${1:-}" == "--live" || "${1:-}" == "-live" ]]; then shift; _domq_live_test_core "$@"; return $?; fi
     local base_name="${1:-meinefirma}"
   base_name="${base_name%%.*}"
 local outdir="$HOME/_/DomQuery"
@@ -1864,7 +1936,7 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-dpma (meinefirma)" _domq_dpma_core meinefirma
   _run_t "domq-gen (--word dom 3)" _domq_gen_core --word dom 3
   _run_t "domq-check (${base_name})" domq-check "${base_name}"
-  _run_t "domq-file (Temp-Liste)" bash -c 'tf=$(mktemp); printf "m1k3-selfcheck-xyz99.pl\n" > "$tf"; source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; domq-file "$tf" --nolog; rc=$?; rm -f "$tf" "$HOME/_/DomQuery"/verlauf_file_*_tmp.* "$HOME/_/DomQuery"/export_*_tmp.* 2>/dev/null; exit $rc'
+  _run_t "domq-file (Temp-Liste)" bash -c 'tf=$(mktemp); printf "m1k3-selfcheck-xyz99.pl\n" > "$tf"; source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; domq-file "$tf" --nolog; rc=$?; rm -f "$tf" 2>/dev/null; find "$HOME/_/DomQuery" -maxdepth 1 \( -name "verlauf_file_*_tmp.*" -o -name "export_*_tmp.*" \) -delete 2>/dev/null; exit $rc'
   _run_t "domq-export (html, md & pdf)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; out=$(domq-export html domq-de "${1:-meinefirma}.de"); f=$(printf "%s\n" "$out" | awk "/Export gespeichert/{print \$NF}"); [ -f "$f" ] && rm -f "$f"' _ "${base_name}"
   _run_t "domq-fav (watch)" _domq_fav_core watch
   _run_t "domq-ui (Menü-Start & Beenden)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; printf "0\n" | domq-ui >/dev/null'

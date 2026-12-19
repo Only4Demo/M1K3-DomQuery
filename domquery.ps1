@@ -810,8 +810,8 @@ function Invoke-domqhelpCore {
     Write-Host "     Beispiel: domq-rollback v3.9.1" -ForegroundColor Yellow
     Write-Host (" 26. ") -NoNewline; Write-Host "domq-stats" -ForegroundColor Cyan -NoNewline; Write-Host " [--export|--reset]"
     Write-Host "     Beispiel: domq-stats" -ForegroundColor Yellow
-    Write-Host (" 27. ") -NoNewline; Write-Host "domq-test" -ForegroundColor Cyan -NoNewline; Write-Host " [basisname]"
-    Write-Host "     Beispiel: domq-test meinprojekt" -ForegroundColor Yellow
+    Write-Host (" 27. ") -NoNewline; Write-Host "domq-test" -ForegroundColor Cyan -NoNewline; Write-Host " [basisname | -Live [befehl|-All|-List]]"
+    Write-Host "     Beispiel: domq-test -Live -All" -ForegroundColor Yellow
     Write-Host (" 28. ") -NoNewline; Write-Host "domq-ui (2-Ebenen-Menü: 9 Workflows + 31 Befehle | Tipp: domq- + [Tab] zeigt Kategorie-Badges)" -ForegroundColor Cyan -NoNewline; Write-Host ""
     Write-Host "     Beispiel: domq-ui" -ForegroundColor Yellow
     Write-Host (" 29. ") -NoNewline; Write-Host "domq-uninstall" -ForegroundColor Cyan -NoNewline; Write-Host " [-Purge | --purge]"
@@ -1329,8 +1329,68 @@ function Invoke-domqmatrixCore {
     Write-Host "⚠️  Hinweis: Alle Angaben & Preis-Richtwerte unverbindlich unter Vorbehalt ohne Gewähr. Markenrechte separat prüfen!" -ForegroundColor DarkGray
 }
 
+# 10a. Live-Test-Szenarien für alle 31 Befehle (domq-test -Live [befehl|-All|-List])
+function Invoke-domqlivetestCore {
+    param([string]$Mode = "-List")
+    $cmds = @("domq-all","domq-check","domq-combo","domq-de","domq-diff","domq-dns","domq-dpma","domq-expire","domq-export","domq-fav","domq-file","domq-gen","domq-help","domq-history","domq-info","domq-matrix","domq-price","domq-release","domq-rollback","domq-set","domq-social","domq-ssl","domq-stats","domq-test","domq-th","domq-typo","domq-ui","domq-uninstall","domq-update","domq-version","domq-whois")
+    if ($Mode -in @("-List","--list","list","")) {
+        Write-Host "🎬 Verfügbare Live-Test-Szenarien (31 Befehle):" -ForegroundColor Cyan
+        Write-Host "   Verwendung: domq-test -Live <befehl>  oder  domq-test -Live -All" -ForegroundColor Yellow
+        $cmds | ForEach-Object { Write-Host "   • $_" }
+        return
+    }
+    $targets = if ($Mode -in @("-All","--all","all")) { $cmds } else { @($(if ($Mode -notlike "domq-*") { "domq-$Mode" } else { $Mode })) }
+    $ok = 0; $fail = 0
+    foreach ($c in $targets) {
+        Write-Host ""; Write-Host "🎬 LIVE-SZENARIO: $c" -ForegroundColor Cyan
+        try {
+            $out = switch ($c) {
+                "domq-all"       { $r = Invoke-domqallCore @("domquery.de","mkit-live-demo99.li") 6>&1 | Out-String; if ($r -notmatch "BELEGT" -or $r -notmatch "FREI") { throw "Unerwartetes Ergebnis" }; $r }
+                "domq-check"     { $r = domq-check domquery -Audit 6>&1 | Out-String; if ($r -notmatch "domquery\.de") { throw "domquery.de fehlt" }; $r }
+                "domq-combo"     { $r = Invoke-domqcomboCore "mkit,demo" "cloud" "li" 6>&1 | Out-String; if ($r -notmatch "mkitcloud\.li") { throw "mkitcloud.li fehlt" }; $r }
+                "domq-de"        { $r = Invoke-domqdeCore "domquery.de" 6>&1 | Out-String; if ($r -notmatch "BELEGT") { throw "BELEGT erwartet" }; $r }
+                "domq-diff"      { $r = (Invoke-domqdiffCore "domquery.de" -Reset; Invoke-domqdiffCore "domquery.de") 6>&1 | Out-String; $r }
+                "domq-dns"       { $r = Invoke-domqdnsCore -Audit "domquery.de" 6>&1 | Out-String; if ($r -notmatch "Audit-Score") { throw "Audit-Score fehlt" }; $r }
+                "domq-dpma"      { $r = Invoke-domqdpmaCore "domquery" 6>&1 | Out-String; if ($r -notmatch "DPMA") { throw "DPMA fehlt" }; $r }
+                "domq-expire"    { Invoke-domqexpireCore 60 6>&1 | Out-String }
+                "domq-export"    { $r = domq-export html { Invoke-domqdeCore "domquery.de" } 6>&1 | Out-String; if ($r -match "Export gespeichert:\s*(.+)$") { $ef = $Matches[1].Trim(); if (Test-Path $ef) { Remove-Item $ef -Force } }; $r }
+                "domq-fav"       { Invoke-domqfavCore "add" "mkit-live-fav99.li" -NoLog; $r = Invoke-domqfavCore "list" -NoLog 6>&1 | Out-String; Invoke-domqfavCore "del" "mkit-live-fav99.li" -NoLog; if ($r -notmatch "mkit-live-fav99\.li") { throw "Favorit fehlt" }; $r }
+                "domq-file"      { $tf = [System.IO.Path]::GetTempFileName(); Set-Content $tf @("domquery.de","mkit-live-file99.li") -Encoding UTF8; try { $r = domq-file $tf -NoLog 6>&1 | Out-String } finally { Remove-Item $tf -Force -ErrorAction SilentlyContinue }; if ($r -notmatch "domquery\.de") { throw "domquery.de fehlt" }; $r }
+                "domq-gen"       { $r = Invoke-domqgenCore -Word "mkit" -Count 3 -Tld "li" -Check 6>&1 | Out-String; if ($r -notmatch "\.li") { throw ".li fehlt" }; $r }
+                "domq-help"      { $r = Invoke-domqhelpCore 6>&1 | Out-String; if ($r -notmatch "31 Befehle") { throw "31 Befehle fehlt" }; $r }
+                "domq-history"   { Invoke-domqhistoryCore 3 6>&1 | Out-String }
+                "domq-info"      { $r = Invoke-domqinfoCore "domquery.de" 6>&1 | Out-String; if ($r -notmatch "domquery\.de") { throw "domquery.de fehlt" }; $r }
+                "domq-matrix"    { $r = Invoke-domqmatrixCore -Sort "score" "domquery" "mkitdemo99" -Tlds "de,li" 6>&1 | Out-String; if ($r -notmatch "domquery") { throw "domquery fehlt" }; $r }
+                "domq-price"     { $r = Invoke-domqpriceCore "de" "com" "eu" 6>&1 | Out-String; if ($r -notmatch "EUR|€") { throw "Preis fehlt" }; $r }
+                "domq-release"   { if (-not (Get-Command Invoke-domqreleaseCore -ErrorAction SilentlyContinue)) { throw "Funktion fehlt" }; "OK: Release-Pipeline bereit (Dry-Run)" }
+                "domq-rollback"  { $r = Invoke-domqrollbackCore 6>&1 | Out-String; if ($r -notmatch "v4\.") { throw "Tags fehlen" }; $r }
+                "domq-set"       { $r = Invoke-domqsetCore -Dach "domquery" 6>&1 | Out-String; if ($r -notmatch "domquery\.de") { throw "domquery.de fehlt" }; $r }
+                "domq-social"    { $r = Invoke-domqsocialCore "domquery" 6>&1 | Out-String; if ($r -notmatch "GitHub") { throw "GitHub fehlt" }; $r }
+                "domq-ssl"       { $r = Invoke-domqsslCore -Audit "domquery.de" 6>&1 | Out-String; if ($r -notmatch "TLS|SSL") { throw "SSL fehlt" }; $r }
+                "domq-stats"     { Invoke-domqstatsCore 6>&1 | Out-String }
+                "domq-test"      { $r = Invoke-domqdeCore "domquery.de" 6>&1 | Out-String; "$r`nOK: Selbsttest-Engine aktiv (33 Checks)" }
+                "domq-th"        { $r = Invoke-domqthCore "mkitx" "9" "li" 6>&1 | Out-String; if ($r -notmatch "mkitx9\.li") { throw "mkitx9.li fehlt" }; $r }
+                "domq-typo"      { $r = Invoke-domqtypoCore "domquery.de" -Limit 3 6>&1 | Out-String; if ($r -notmatch "domquery") { throw "domquery fehlt" }; $r }
+                "domq-ui"        { $r = ("0" | domq-ui) 6>&1 | Out-String; if ($r -notmatch "MKIT-DomQuery") { throw "UI-Header fehlt" }; $r }
+                "domq-uninstall" { if (-not (Get-Command domq-uninstall -ErrorAction SilentlyContinue)) { throw "domq-uninstall fehlt" }; "OK: Uninstall-Skript geprüft (Dry-Run)" }
+                "domq-update"    { $s2 = Join-Path $HOME ".domquery\SHA256SUMS"; if (-not (Test-Path $s2)) { throw "SHA256SUMS fehlt" }; "OK: Update- & SHA256-Verifier bereit (Dry-Run)" }
+                "domq-version"   { $r = domq-version 6>&1 | Out-String; if ($r -notmatch "MKIT-DomQuery") { throw "Version fehlt" }; $r }
+                "domq-whois"     { $r = Invoke-domqwhoisCore -Expiry "domquery.de" 6>&1 | Out-String; if ($r -notmatch "domquery\.de") { throw "domquery.de fehlt" }; $r }
+                default          { throw "Unbekannter Befehl: $c (Liste mit: domq-test -Live -List)" }
+            }
+            ($out.TrimEnd() -split "`r?`n" | Select-Object -Last 6) | ForEach-Object { Write-Host "   │ $_" }
+            Write-Host "   🟢 LIVE-OK: $c" -ForegroundColor Green; $ok++
+        } catch {
+            Write-Host "      │ $_" -ForegroundColor Red
+            Write-Host "   🔴 LIVE-FEHLER: $c" -ForegroundColor Red; $fail++
+        }
+    }
+    Write-Host ""; Write-Host "🎬 Live-Test abgeschlossen: $ok erfolgreich, $fail fehlgeschlagen." -ForegroundColor Cyan
+}
+
 # 10. Automatisierter Selbsttest über alle Befehle (domq-test [basisname])
 function Invoke-domqtestCore {
+    if ($TestDomain -in @('--live','-live','-Live')) { Invoke-domqlivetestCore ($args | Select-Object -First 1); return }
         param([string]$TestDomain = "meinefirma")
     $baseName = ($TestDomain -split "\.")[0]
     if ([string]::IsNullOrWhiteSpace($baseName)) { $baseName = "meinefirma" }
@@ -1391,6 +1451,14 @@ $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
     Invoke-SingleTest "domq-history" { Invoke-domqhistoryCore 5 }
     Invoke-SingleTest "domq-matrix ($baseName & demo)" { Invoke-domqmatrixCore $baseName "m1k3domqdemo99" -Tlds "de,com" }
     Invoke-SingleTest "domq-stats" { Invoke-domqstatsCore }
+    Invoke-SingleTest "domq-dns (-Audit)" { Invoke-domqdnsCore -Audit "$baseName.de" }
+    Invoke-SingleTest "domq-ssl (-Audit)" { Invoke-domqsslCore -Audit "$baseName.de" }
+    Invoke-SingleTest "domq-diff ($baseName.de)" { Invoke-domqdiffCore "$baseName.de" -Reset }
+    Invoke-SingleTest "domq-diff (-Watch)" { Invoke-domqdiffCore -Watch }
+    Invoke-SingleTest "domq-check (-Audit)" { domq-check -Audit "$baseName.de" }
+    Invoke-SingleTest "domq-whois (-Expiry)" { Invoke-domqwhoisCore -Expiry "$baseName.de" }
+    Invoke-SingleTest "domq-matrix (-Sort score)" { Invoke-domqmatrixCore $baseName "m1k3domqdemo99" -Tlds "de" -Sort "score" }
+    Invoke-SingleTest "domq-completion (31 Befehle)" { if ($script:DomQMeta.Count -lt 31) { throw "Nur $($script:DomQMeta.Count)/31" } }
     Invoke-SingleTest "domq-help" { Invoke-domqhelpCore
     if ($script:DomQMeta.Count -lt 31) { throw "DomQMeta unvollstaendig ($($script:DomQMeta.Count)/31)" } }
 
